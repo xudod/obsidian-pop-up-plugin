@@ -8,9 +8,10 @@ interface WindowConfig {
     left?: string;
     bottom?: string;
     right?: string;
-    animation?: string;
+    animation?: string;          // 动画名称（支持预设和自定义）
+    animationDuration?: string;  // 动画时长
     origin?: string;
-    type?: string;
+    type?: string;               // 保留兼容性
     bgImage?: string;
     sound?: string;
     soundVolume?: string;
@@ -32,29 +33,124 @@ interface WindowConfig {
     mediaHeight?: string;
     hideTitleBar?: string;
     
-    // 新增文字样式参数
-    textColor?: string;          // 文字颜色
-    fontSize?: string;           // 文字大小
-    fontFamily?: string;         // 字体
-    fontWeight?: string;         // 字体粗细
-    textAlign?: string;          // 文字对齐：left, center, right
-    textVerticalAlign?: string;  // 文字垂直对齐：top, center, bottom
-    textPadding?: string;        // 文字内边距
-    lineHeight?: string;         // 行高
-    textShadow?: string;         // 文字阴影
+    // 内容文字样式参数
+    textColor?: string;
+    fontSize?: string;
+    fontFamily?: string;
+    fontWeight?: string;
+    textAlign?: string;
+    textVerticalAlign?: string;
+    textPadding?: string;
+    lineHeight?: string;
+    textShadow?: string;
     
-    // 新增标题栏文字样式参数
-    titleColor?: string;        // 标题文字颜色
-    titleFontSize?: string;     // 标题文字大小
-    titleFontFamily?: string;   // 标题字体
-    titleFontWeight?: string;   // 标题字体粗细
-    titleTextShadow?: string;   // 标题文字阴影
-    titleBgColor?: string;      // 标题栏背景颜色
-    titleBarHeight?: string;    // 标题栏高度
-    titleAlign?: string;        // 新增：标题文字对齐方式：left, center, right
+    // 标题栏文字样式参数
+    titleColor?: string;
+    titleFontSize?: string;
+    titleFontFamily?: string;
+    titleFontWeight?: string;
+    titleTextShadow?: string;
+    titleBgColor?: string;
+    titleBarHeight?: string;
+    titleAlign?: string;
     
     content: string;
 }
+
+// 预设动画效果
+const PRESET_ANIMATIONS = {
+    // 滑入类
+    'fade-in': {
+        name: '淡入',
+        start: { opacity: 0, transform: 'scale(0.95)' },
+        end: { opacity: 1, transform: 'scale(1)' }
+    },
+    'slide-in-left': {
+        name: '从左滑入',
+        start: { opacity: 0, transform: 'translateX(-100px)' },
+        end: { opacity: 1, transform: 'translateX(0)' }
+    },
+    'slide-in-right': {
+        name: '从右滑入',
+        start: { opacity: 0, transform: 'translateX(100px)' },
+        end: { opacity: 1, transform: 'translateX(0)' }
+    },
+    'slide-in-top': {
+        name: '从上滑入',
+        start: { opacity: 0, transform: 'translateY(-100px)' },
+        end: { opacity: 1, transform: 'translateY(0)' }
+    },
+    'slide-in-bottom': {
+        name: '从下滑入',
+        start: { opacity: 0, transform: 'translateY(100px)' },
+        end: { opacity: 1, transform: 'translateY(0)' }
+    },
+    
+    // 缩放类
+    'zoom-in': {
+        name: '缩放进入',
+        start: { opacity: 0, transform: 'scale(0.5)' },
+        end: { opacity: 1, transform: 'scale(1)' }
+    },
+    'zoom-in-out': {
+        name: '弹性缩放',
+        start: { opacity: 0, transform: 'scale(0.3)' },
+        end: { opacity: 1, transform: 'scale(1)' },
+        easing: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)'
+    },
+    
+    // 旋转类
+    'rotate-in': {
+        name: '旋转进入',
+        start: { opacity: 0, transform: 'rotate(-10deg) scale(0.8)' },
+        end: { opacity: 1, transform: 'rotate(0) scale(1)' }
+    },
+    'flip-in': {
+        name: '翻转进入',
+        start: { opacity: 0, transform: 'rotateY(90deg)' },
+        end: { opacity: 1, transform: 'rotateY(0)' }
+    },
+    
+    // 弹跳类
+    'bounce-in': {
+        name: '弹跳进入',
+        start: { opacity: 0, transform: 'scale(0.3)' },
+        end: { opacity: 1, transform: 'scale(1)' },
+        easing: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)'
+    },
+    'bounce-in-left': {
+        name: '从左弹入',
+        start: { opacity: 0, transform: 'translateX(-200px) scale(0.5)' },
+        end: { opacity: 1, transform: 'translateX(0) scale(1)' },
+        easing: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)'
+    },
+    
+    // 特殊效果
+    'glow-in': {
+        name: '光晕进入',
+        start: { opacity: 0, filter: 'blur(10px)', transform: 'scale(0.9)' },
+        end: { opacity: 1, filter: 'blur(0)', transform: 'scale(1)' }
+    },
+    'drop-in': {
+        name: '掉落进入',
+        start: { opacity: 0, transform: 'translateY(-200px) rotate(-10deg)' },
+        end: { opacity: 1, transform: 'translateY(0) rotate(0)' },
+        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+    },
+    'swing-in': {
+        name: '摆动进入',
+        start: { opacity: 0, transform: 'rotate(-15deg) scale(0.8)' },
+        end: { opacity: 1, transform: 'rotate(0) scale(1)' },
+        easing: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)'
+    }
+};
+
+// 预设动画列表（用于文档说明）
+const PRESET_ANIMATION_LIST = Object.entries(PRESET_ANIMATIONS).map(([key, value]) => ({
+    key: key,
+    name: value.name,
+    description: `${value.name}动画效果`
+}));
 
 function parseConfig(source: string): WindowConfig {
     const lines = source.split('\n');
@@ -83,6 +179,7 @@ function parseConfig(source: string): WindowConfig {
 
 export default class PopupPlugin extends Plugin {
     private activePopups: Set<HTMLElement> = new Set();
+    private animationStyles: Map<string, HTMLStyleElement> = new Map();
 
     async onload() {
         this.registerMarkdownCodeBlockProcessor("callout-window", (source, el, ctx) => {
@@ -122,27 +219,25 @@ export default class PopupPlugin extends Plugin {
     }
 
     private closePopup(popup: HTMLElement) {
-        // 添加关闭动画类
-        popup.classList.add('closing');
+        if (popup.hasAttribute('data-closing')) return;
+        popup.setAttribute('data-closing', 'true');
         
-        // 监听动画结束事件
-        const onAnimationEnd = () => {
-            if (popup.parentElement) {
-                popup.remove();
-                this.activePopups.delete(popup);
-            }
-            popup.removeEventListener('animationend', onAnimationEnd);
-        };
+        const styleId = popup.getAttribute('data-animation-style');
+        if (styleId) {
+            const style = document.getElementById(styleId);
+            if (style) style.remove();
+            this.animationStyles.delete(styleId);
+        }
         
-        popup.addEventListener('animationend', onAnimationEnd);
+        popup.style.transition = 'opacity 0.15s ease-out';
+        popup.style.opacity = '0';
         
-        // 设置超时保护（防止动画事件不触发）
         setTimeout(() => {
             if (popup.parentElement) {
                 popup.remove();
                 this.activePopups.delete(popup);
             }
-        }, 300);
+        }, 150);
     }
 
     async resolveResource(path: string): Promise<string> {
@@ -166,7 +261,6 @@ export default class PopupPlugin extends Plugin {
         return path;
     }
 
-    // 应用文字样式
     private applyTextStyles(contentDiv: HTMLElement, config: WindowConfig) {
         if (config.textColor) {
             contentDiv.style.color = config.textColor;
@@ -193,7 +287,6 @@ export default class PopupPlugin extends Plugin {
             contentDiv.style.textShadow = config.textShadow;
         }
         
-        // 设置垂直对齐
         if (config.textVerticalAlign) {
             contentDiv.style.display = 'flex';
             contentDiv.style.flexDirection = 'column';
@@ -210,6 +303,78 @@ export default class PopupPlugin extends Plugin {
                     break;
             }
         }
+    }
+
+    // 获取动画配置
+    private getAnimationConfig(config: WindowConfig): { start: any; end: any; duration: string; easing: string } {
+        const animationName = config.animation || 'fade-in';
+        const duration = config.animationDuration || '0.3s';
+        
+        // 检查是否是预设动画
+        const preset = PRESET_ANIMATIONS[animationName as keyof typeof PRESET_ANIMATIONS];
+        
+        if (preset) {
+            return {
+                start: preset.start,
+                end: preset.end,
+                duration: duration,
+                easing: ('easing' in preset ? preset.easing : undefined) || 'ease-out'
+            };
+        }
+        
+        // 兼容旧的配置方式
+        const anim = animationName;
+        const origin = config.origin || '中';
+        const type = config.type || '滑入';
+        
+        let startTransform = '';
+        let endTransform = '';
+        
+        switch(origin) {
+            case '左上':
+                endTransform = 'translate(0, 0)';
+                break;
+            case '右上':
+                endTransform = 'translate(0, 0)';
+                break;
+            case '左下':
+                endTransform = 'translate(0, 0)';
+                break;
+            case '右下':
+                endTransform = 'translate(0, 0)';
+                break;
+            default:
+                endTransform = 'translate(-50%, -50%)';
+        }
+        
+        if (type === '缩放') {
+            startTransform = `${endTransform} scale(0.5)`;
+            endTransform = `${endTransform} scale(1)`;
+        } else {
+            switch(anim) {
+                case '左':
+                    startTransform = 'translateX(-100px)';
+                    break;
+                case '右':
+                    startTransform = 'translateX(100px)';
+                    break;
+                case '上':
+                    startTransform = 'translateY(-100px)';
+                    break;
+                case '下':
+                    startTransform = 'translateY(100px)';
+                    break;
+                default:
+                    startTransform = endTransform;
+            }
+        }
+        
+        return {
+            start: { opacity: 0, transform: startTransform },
+            end: { opacity: 1, transform: endTransform },
+            duration: duration,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
+        };
     }
 
     async createFloatingWindow(config: WindowConfig, ctx: MarkdownPostProcessorContext) {
@@ -313,58 +478,28 @@ export default class PopupPlugin extends Plugin {
             }
         }
 
-        // // 添加标题栏
-        // let titleBar: HTMLElement | null = null;
-        // if (config.title && config.hideTitleBar !== 'true') {
-        //     titleBar = popup.createEl('div', { cls: 'popup-title-bar' });
-        //     const titleText = titleBar.createEl('span', { text: config.title, cls: 'popup-title' });
-            
-        //     // 可以单独设置标题栏文字样式
-        //     if (config.textColor) titleText.style.color = config.textColor;
-        //     if (config.fontSize) titleText.style.fontSize = config.fontSize;
-        //     if (config.fontFamily) titleText.style.fontFamily = config.fontFamily;
-            
-        //     if (config.showCloseButton !== 'false') {
-        //         const closeBtn = titleBar.createEl('button', { text: '×', cls: 'popup-close' });
-        //         closeBtn.onclick = () => this.closePopup(popup);
-        //     }
-            
-        //     if (config.draggable === 'true') {
-        //         this.makeDraggable(popup, titleBar);
-        //     }
-        // } else if (config.showCloseButton !== 'false') {
-        //     const closeBtn = popup.createEl('button', { text: '×', cls: 'popup-close floating' });
-        //     closeBtn.onclick = () => this.closePopup(popup);
-        // }
-
-        // 在 createFloatingWindow 方法中，修改标题栏创建部分
         // 添加标题栏
         let titleBar: HTMLElement | null = null;
         if (config.title && config.hideTitleBar !== 'true') {
             titleBar = popup.createEl('div', { cls: 'popup-title-bar' });
             
-            // 设置标题栏的布局方式以支持居中
             titleBar.style.display = 'flex';
             titleBar.style.alignItems = 'center';
             titleBar.style.justifyContent = 'space-between';
             
-            // 应用标题栏背景色
             if (config.titleBgColor) {
                 titleBar.style.backgroundColor = config.titleBgColor;
             }
             
-            // 设置标题栏高度
             if (config.titleBarHeight) {
                 titleBar.style.height = config.titleBarHeight;
                 titleBar.style.minHeight = config.titleBarHeight;
             }
             
-            // 创建标题文字容器（用于实现居中）
             const titleContainer = titleBar.createEl('div', { cls: 'popup-title-container' });
             titleContainer.style.flex = '1';
             titleContainer.style.display = 'flex';
             
-            // 根据对齐方式设置容器样式
             const titleAlign = config.titleAlign || 'left';
             switch(titleAlign) {
                 case 'center':
@@ -373,13 +508,12 @@ export default class PopupPlugin extends Plugin {
                 case 'right':
                     titleContainer.style.justifyContent = 'flex-end';
                     break;
-                default: // 'left'
+                default:
                     titleContainer.style.justifyContent = 'flex-start';
             }
             
             const titleText = titleContainer.createEl('span', { text: config.title, cls: 'popup-title' });
             
-            // 单独设置标题文字样式
             if (config.titleColor) {
                 titleText.style.color = config.titleColor;
             }
@@ -396,43 +530,39 @@ export default class PopupPlugin extends Plugin {
                 titleText.style.textShadow = config.titleTextShadow;
             }
             
-            // 添加关闭按钮（如果不隐藏）
             if (config.showCloseButton !== 'false') {
                 const closeBtn = titleBar.createEl('button', { text: '×', cls: 'popup-close' });
                 closeBtn.onclick = () => this.closePopup(popup);
-                closeBtn.style.flexShrink = '0';  // 防止关闭按钮被压缩
+                closeBtn.style.flexShrink = '0';
                 
-                // 可选：设置关闭按钮颜色
                 if (config.titleColor) {
                     closeBtn.style.color = config.titleColor;
                 }
                 
-                // 当标题居中时，需要一个占位元素来平衡关闭按钮
                 if (titleAlign === 'center') {
                     const spacer = titleBar.createEl('div', { cls: 'popup-title-spacer' });
                     spacer.style.width = closeBtn.offsetWidth + 'px';
                     spacer.style.flexShrink = '0';
                     spacer.style.visibility = 'hidden';
-                    // 将占位符插入到关闭按钮之前
                     titleBar.insertBefore(spacer, closeBtn);
                 }
             } else if (titleAlign === 'center') {
-                // 如果没有关闭按钮，居中时不需要占位符
                 titleContainer.style.width = '100%';
             }
             
             if (config.draggable === 'true') {
                 this.makeDraggable(popup, titleBar);
             }
+        } else if (config.showCloseButton !== 'false') {
+            const closeBtn = popup.createEl('button', { text: '×', cls: 'popup-close floating' });
+            closeBtn.onclick = () => this.closePopup(popup);
         }
 
         // 内容区域
         const contentDiv = popup.createEl('div', { cls: 'popup-content' });
         
-        // 应用文字样式
         this.applyTextStyles(contentDiv, config);
         
-        // 处理视频或图片媒体
         if (config.video) {
             const videoUrl = await this.resolveResource(config.video);
             const videoContainer = contentDiv.createEl('div', { cls: 'media-container' });
@@ -455,7 +585,6 @@ export default class PopupPlugin extends Plugin {
             
             if (config.content.trim()) {
                 const textDiv = contentDiv.createEl('div', { cls: 'media-text' });
-                // 对文本内容也应用样式
                 if (config.textColor) textDiv.style.color = config.textColor;
                 if (config.fontSize) textDiv.style.fontSize = config.fontSize;
                 if (config.fontFamily) textDiv.style.fontFamily = config.fontFamily;
@@ -463,7 +592,6 @@ export default class PopupPlugin extends Plugin {
                 textDiv.innerHTML = config.content.replace(/\n/g, '<br>');
             }
         } else {
-            // 处理内容中的Obsidian链接
             let processedContent = config.content;
             const linkRegex = /\[\[([^\]]+)\]\]/g;
             const matches = [...config.content.matchAll(linkRegex)];
@@ -495,7 +623,6 @@ export default class PopupPlugin extends Plugin {
             
             contentDiv.innerHTML = processedContent.replace(/\n/g, '<br>');
             
-            // 如果是纯图片内容，添加特殊样式类
             if (config.content.match(/\[\[.*\.(jpg|jpeg|png|gif|webp)\]\]/) && !config.content.match(/[^\[]/)) {
                 contentDiv.classList.add('pure-image-content');
             }
@@ -529,7 +656,33 @@ export default class PopupPlugin extends Plugin {
             }
         }
 
-        this.applyComplexAnimation(popup, config);
+        // 应用入场动画
+        this.applyEntryAnimation(popup, config);
+    }
+
+    // 应用入场动画（支持预设动画和自定义时长）
+    private applyEntryAnimation(element: HTMLElement, config: WindowConfig) {
+        void element.offsetWidth;
+        
+        const animConfig = this.getAnimationConfig(config);
+        
+        // 使用 transition 实现平滑动画
+        element.style.transition = `all ${animConfig.duration} ${animConfig.easing}`;
+        element.style.opacity = '0';
+        
+        // 应用起始样式
+        Object.assign(element.style, animConfig.start);
+        
+        // 强制重绘后应用最终样式
+        requestAnimationFrame(() => {
+            element.style.opacity = '1';
+            Object.assign(element.style, animConfig.end);
+            
+            // 清理 transition，避免影响后续操作
+            setTimeout(() => {
+                element.style.transition = '';
+            }, parseFloat(animConfig.duration) * 1000);
+        });
     }
 
     makeDraggable(element: HTMLElement, handle: HTMLElement) {
@@ -575,94 +728,10 @@ export default class PopupPlugin extends Plugin {
         });
     }
 
-    applyComplexAnimation(element: HTMLElement, config: WindowConfig) {
-        void element.offsetWidth;
-
-        const anim = config.animation || '无';
-        const origin = config.origin || '中';
-        const type = config.type || '滑入';
-
-        let startTransform = '';
-        let endTransform = '';
-
-        switch(origin) {
-            case '左上':
-                endTransform = 'translate(0, 0)';
-                break;
-            case '右上':
-                endTransform = 'translate(0, 0)';
-                break;
-            case '左下':
-                endTransform = 'translate(0, 0)';
-                break;
-            case '右下':
-                endTransform = 'translate(0, 0)';
-                break;
-            default:
-                endTransform = 'translate(-50%, -50%)';
-        }
-
-        switch(anim) {
-            case '左':
-                startTransform = 'translateX(-100px)';
-                break;
-            case '右':
-                startTransform = 'translateX(100px)';
-                break;
-            case '上':
-                startTransform = 'translateY(-100px)';
-                break;
-            case '下':
-                startTransform = 'translateY(100px)';
-                break;
-            default:
-                startTransform = endTransform;
-        }
-
-        if (type === '缩放') {
-            startTransform = `${startTransform} scale(0.5)`;
-            endTransform = `${endTransform} scale(1)`;
-        }
-
-        const animationStyle = `
-            @keyframes popupAnimation_${Date.now()} {
-                0% {
-                    opacity: 0;
-                    transform: ${startTransform};
-                }
-                100% {
-                    opacity: 1;
-                    transform: ${endTransform};
-                }
-            }
-            
-            @keyframes popupClose {
-                0% {
-                    opacity: 1;
-                    transform: ${endTransform};
-                }
-                100% {
-                    opacity: 0;
-                    transform: ${startTransform};
-                }
-            }
-        `;
-        
-        const styleId = `popup-animation-${Date.now()}`;
-        const style = document.createElement('style');
-        style.id = styleId;
-        style.textContent = animationStyle;
-        document.head.appendChild(style);
-        
-        element.style.animation = `popupAnimation_${Date.now()} 0.3s ease-out forwards`;
-        
-        setTimeout(() => {
-            style.remove();
-        }, 300);
-    }
-
     onunload() {
         this.activePopups.forEach(popup => popup.remove());
         this.activePopups.clear();
+        this.animationStyles.forEach(style => style.remove());
+        this.animationStyles.clear();
     }
 }
