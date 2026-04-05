@@ -318,7 +318,7 @@ export default class PopupPlugin extends Plugin {
                 start: preset.start,
                 end: preset.end,
                 duration: duration,
-                easing: ('easing' in preset ? preset.easing : undefined) || 'ease-out'
+                easing: preset.easing || 'ease-out'
             };
         }
         
