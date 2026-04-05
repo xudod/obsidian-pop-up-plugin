@@ -1,0 +1,10 @@
+{
+  "id": "custom-popup-plugin",
+  "name": "Custom Popup Window",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "将特定代码块转换为可点击的悬浮窗按钮。",
+  "author": "YourName",
+  "authorUrl": "https://github.com",
+  "isDesktopOnly": false
+}
