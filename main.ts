@@ -122,13 +122,27 @@ export default class PopupPlugin extends Plugin {
     }
 
     private closePopup(popup: HTMLElement) {
-        popup.style.animation = 'popupClose 0.2s ease-out forwards';
+        // 添加关闭动画类
+        popup.classList.add('closing');
+        
+        // 监听动画结束事件
+        const onAnimationEnd = () => {
+            if (popup.parentElement) {
+                popup.remove();
+                this.activePopups.delete(popup);
+            }
+            popup.removeEventListener('animationend', onAnimationEnd);
+        };
+        
+        popup.addEventListener('animationend', onAnimationEnd);
+        
+        // 设置超时保护（防止动画事件不触发）
         setTimeout(() => {
             if (popup.parentElement) {
                 popup.remove();
                 this.activePopups.delete(popup);
             }
-        }, 200);
+        }, 300);
     }
 
     async resolveResource(path: string): Promise<string> {
