@@ -218,20 +218,45 @@ export default class PopupPlugin extends Plugin {
         });
     }
 
+    // private closePopup(popup: HTMLElement) {
+    //     if (popup.hasAttribute('data-closing')) return;
+    //     popup.setAttribute('data-closing', 'true');
+        
+    //     const styleId = popup.getAttribute('data-animation-style');
+    //     if (styleId) {
+    //         const style = document.getElementById(styleId);
+    //         if (style) style.remove();
+    //         this.animationStyles.delete(styleId);
+    //     }
+        
+    //     popup.style.transition = 'opacity 0.15s ease-out';
+    //     popup.style.opacity = '0';
+        
+    //     setTimeout(() => {
+    //         if (popup.parentElement) {
+    //             popup.remove();
+    //             this.activePopups.delete(popup);
+    //         }
+    //     }, 150);
+    // }
+
     private closePopup(popup: HTMLElement) {
         if (popup.hasAttribute('data-closing')) return;
         popup.setAttribute('data-closing', 'true');
-        
-        const styleId = popup.getAttribute('data-animation-style');
-        if (styleId) {
-            const style = document.getElementById(styleId);
-            if (style) style.remove();
+
+        // 清理动态注入的动画样式
+        const styleId = popup.id; // 假设我们在 applyEntryAnimation 中使用了 popup.id 作为 key
+        if (this.animationStyles.has(styleId)) {
+            const style = this.animationStyles.get(styleId);
+            if (style && style.parentElement) {
+                style.remove();
+            }
             this.animationStyles.delete(styleId);
         }
-        
+
+        // ... 原有的移除逻辑
         popup.style.transition = 'opacity 0.15s ease-out';
         popup.style.opacity = '0';
-        
         setTimeout(() => {
             if (popup.parentElement) {
                 popup.remove();
@@ -318,7 +343,7 @@ export default class PopupPlugin extends Plugin {
                 start: preset.start,
                 end: preset.end,
                 duration: duration,
-                easing: preset.easing || 'ease-out'
+                easing: ('easing' in preset ? preset.easing : undefined) || 'ease-out'
             };
         }
         
@@ -385,6 +410,7 @@ export default class PopupPlugin extends Plugin {
 
         const popup = document.createElement('div');
         popup.classList.add('custom-popup');
+        popup.id = `popup-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`; // 添加此行
         if (config.title) {
             popup.setAttribute('data-title', config.title);
         }
@@ -429,7 +455,7 @@ export default class PopupPlugin extends Plugin {
                     popup.style.transform = 'translate(-50%, -50%)';
             }
         } else {
-            popup.style.transform = 'none';
+            // popup.style.transform = 'none';
         }
 
         // 设置尺寸
@@ -476,6 +502,15 @@ export default class PopupPlugin extends Plugin {
             if (config.bgOpacity) {
                 popup.style.backgroundBlendMode = 'overlay';
             }
+        }
+
+        // 播放音效
+        if (config.sound) {
+            const soundUrl = await this.resolveResource(config.sound);
+            const audio = new Audio(soundUrl);
+            const volume = config.soundVolume ? parseFloat(config.soundVolume) : 0.5;
+            audio.volume = Math.min(1, Math.max(0, volume));
+            audio.play().catch(e => console.log('音效播放失败:', e));
         }
 
         // 添加标题栏
@@ -632,15 +667,6 @@ export default class PopupPlugin extends Plugin {
         document.body.appendChild(popup);
         this.activePopups.add(popup);
 
-        // 播放音效
-        if (config.sound) {
-            const soundUrl = await this.resolveResource(config.sound);
-            const audio = new Audio(soundUrl);
-            const volume = config.soundVolume ? parseFloat(config.soundVolume) : 0.5;
-            audio.volume = Math.min(1, Math.max(0, volume));
-            audio.play().catch(e => console.log('音效播放失败:', e));
-        }
-
         if (config.closeOnClickOutside === 'true') {
             popup.setAttribute('data-close-on-click', 'true');
         }
@@ -660,29 +686,120 @@ export default class PopupPlugin extends Plugin {
         this.applyEntryAnimation(popup, config);
     }
 
-    // 应用入场动画（支持预设动画和自定义时长）
-    private applyEntryAnimation(element: HTMLElement, config: WindowConfig) {
-        void element.offsetWidth;
+    // // 应用入场动画（支持预设动画和自定义时长）
+    // private applyEntryAnimation(element: HTMLElement, config: WindowConfig) {
+    //     void element.offsetWidth;
         
-        const animConfig = this.getAnimationConfig(config);
+    //     const animConfig = this.getAnimationConfig(config);
         
-        // 使用 transition 实现平滑动画
-        element.style.transition = `all ${animConfig.duration} ${animConfig.easing}`;
-        element.style.opacity = '0';
+    //     // 使用 transition 实现平滑动画
+    //     element.style.transition = `all ${animConfig.duration} ${animConfig.easing}`;
+    //     element.style.opacity = '0';
         
-        // 应用起始样式
-        Object.assign(element.style, animConfig.start);
+    //     // 应用起始样式
+    //     Object.assign(element.style, animConfig.start);
         
-        // 强制重绘后应用最终样式
-        requestAnimationFrame(() => {
-            element.style.opacity = '1';
-            Object.assign(element.style, animConfig.end);
+    //     // 强制重绘后应用最终样式
+    //     requestAnimationFrame(() => {
+    //         element.style.opacity = '1';
+    //         Object.assign(element.style, animConfig.end);
             
-            // 清理 transition，避免影响后续操作
-            setTimeout(() => {
-                element.style.transition = '';
-            }, parseFloat(animConfig.duration) * 1000);
-        });
+    //         // 清理 transition，避免影响后续操作
+    //         setTimeout(() => {
+    //             element.style.transition = '';
+    //         }, parseFloat(animConfig.duration) * 1000);
+    //     });
+    // }
+
+    // 替换原有的 applyEntryAnimation 方法
+    private applyEntryAnimation(element: HTMLElement, config: WindowConfig) {
+        const animConfig = this.getAnimationConfig(config);
+        const duration = animConfig.duration;
+        const easing = animConfig.easing;
+        const styleId = `animation-style-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        const animationName = `popup-entry-${styleId}`;
+
+        // --- 修复点：智能构建 Transform ---
+        // 获取元素当前的 transform (即 createFloatingWindow 中设置的 translate(-50%, -50%))
+        const currentTransform = element.style.transform || '';
+
+        // 构建起始和结束的完整 Transform
+        // 原则：动画的 transform (如 scale) + 定位的 transform (translate)
+        // 我们假设动画的 transform 是在定位之后应用的
+        let startTransform = '';
+        let endTransform = '';
+
+        // 处理起始状态
+        if (animConfig.start.transform) {
+            // 如果动画有 transform，将其放在定位 transform 之前
+            // 例如：scale(0.5) translate(-50%, -50%)
+            startTransform = `${animConfig.start.transform} ${currentTransform}`.trim();
+        } else {
+            startTransform = currentTransform; // 如果没有动画 transform，只保留定位
+        }
+
+        // 处理结束状态
+        if (animConfig.end.transform) {
+            endTransform = `${animConfig.end.transform} ${currentTransform}`.trim();
+        } else {
+            endTransform = currentTransform;
+        }
+
+        // 构建 Keyframes CSS 字符串
+        let keyframesCss = `@keyframes ${animationName} { from {`;
+        
+        // 起始状态
+        if (animConfig.start.opacity !== undefined) {
+            keyframesCss += `opacity: ${animConfig.start.opacity};`;
+        }
+        if (startTransform) {
+            keyframesCss += `transform: ${startTransform};`;
+        }
+        keyframesCss += ` } to {`;
+        
+        // 结束状态
+        if (animConfig.end.opacity !== undefined) {
+            keyframesCss += `opacity: ${animConfig.end.opacity};`;
+        }
+        if (endTransform) {
+            keyframesCss += `transform: ${endTransform};`;
+        }
+        keyframesCss += ` } }`;
+
+        // 创建 style 标签
+        const style = document.createElement('style');
+        style.id = styleId;
+        // 注意：这里我们不再在 CSS 类中写 animation，只注入 keyframes
+        style.textContent = keyframesCss;
+        document.head.appendChild(style);
+        this.animationStyles.set(element.id, style);
+
+        // --- 修复点：只设置动画属性，不覆盖定位 ---
+        // 保存原始定位 transform
+        const originalTransform = element.style.transform;
+
+        // 设置初始状态 (只设置 opacity 和 动画 transform，保留定位 transform)
+        element.style.opacity = animConfig.start.opacity?.toString() || '1';
+        if (animConfig.start.transform) {
+            // 临时组合：动画起始 + 定位
+            element.style.transform = `${animConfig.start.transform} ${originalTransform}`.trim();
+        }
+
+        // 强制重绘
+        void element.offsetWidth;
+
+        // 启动动画
+        // 这里使用 animation，并在结束时恢复 transform 为纯定位值
+        element.style.animation = `${animationName} ${duration} ${easing} forwards`;
+
+        // 动画结束后，清理 animation 属性，只保留定位 transform
+        // const onAnimationEnd = () => {
+        //     element.removeEventListener('animationend', onAnimationEnd);
+        //     element.style.animation = '';
+        //     // 动画结束后，恢复为纯定位 transform (translate)
+        //     element.style.transform = originalTransform;
+        // };
+        // element.addEventListener('animationend', onAnimationEnd);
     }
 
     makeDraggable(element: HTMLElement, handle: HTMLElement) {
